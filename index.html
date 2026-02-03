@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#1a1a1a">
+    <meta name="description" content="Controle completo de treino e alimentação">
+    <title>FitTracker</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Tela de Loading -->
+    <div id="loading-screen" class="loading-screen">
+        <div class="loading-content">
+            <div class="loading-spinner"></div>
+            <p>Carregando...</p>
+        </div>
+    </div>
+
+    <!-- Header -->
+    <header class="header">
+        <div class="header-content">
+            <h1 class="logo">FitTracker</h1>
+            <div class="header-stats">
+                <div class="stat-item">
+                    <span class="stat-label">Peso</span>
+                    <span class="stat-value" id="header-weight">79.4kg</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Meta</span>
+                    <span class="stat-value">75kg</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Dashboard -->
+        <section id="dashboard-section" class="section active">
+            <div class="section-header">
+                <h2>Hoje</h2>
+                <p class="date" id="current-date"></p>
+            </div>
+
+            <!-- Streak Card -->
+            <div class="card streak-card">
+                <div class="card-header">
+                    <h3>Sequência</h3>
+                    <span class="streak-number" id="streak-count">0</span>
+                </div>
+                <div class="streak-bar">
+                    <div class="streak-fill" id="streak-fill"></div>
+                </div>
+                <p class="streak-text">dias consecutivos treinando</p>
+            </div>
+
+            <!-- Daily Summary -->
+            <div class="daily-grid">
+                <div class="card summary-card" id="workout-status">
+                    <div class="card-icon workout-icon"></div>
+                    <h4>Treino</h4>
+                    <p class="status-text" id="workout-status-text">Não realizado</p>
+                    <button class="btn btn-primary btn-small" id="mark-workout-btn">Marcar Treino</button>
+                </div>
+
+                <div class="card summary-card">
+                    <div class="card-icon calories-icon"></div>
+                    <h4>Calorias</h4>
+                    <p class="status-number"><span id="calories-consumed">0</span> / 1900</p>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="calories-progress"></div>
+                    </div>
+                </div>
+
+                <div class="card summary-card">
+                    <div class="card-icon water-icon"></div>
+                    <h4>Água</h4>
+                    <p class="status-number"><span id="water-consumed">0</span> / 8 copos</p>
+                    <div class="water-controls">
+                        <button class="btn-icon" id="water-minus">−</button>
+                        <button class="btn-icon" id="water-plus">+</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Next Workout -->
+            <div class="card next-workout-card">
+                <h3>Próximo Treino</h3>
+                <p class="workout-name" id="next-workout-name">Treino A - Peito e Tríceps</p>
+                <p class="workout-time">Amanhã às 7:00</p>
+            </div>
+
+            <!-- Achievements Preview -->
+            <div class="card achievements-preview">
+                <h3>Conquistas Recentes</h3>
+                <div class="achievements-list" id="achievements-preview"></div>
+            </div>
+        </section>
+
+        <!-- Treino -->
+        <section id="workout-section" class="section">
+            <div class="section-header">
+                <h2>Treino</h2>
+                <div class="phase-indicator">
+                    <span class="phase-label">Fase:</span>
+                    <span class="phase-name" id="current-phase">Emagrecimento</span>
+                </div>
+            </div>
+
+            <!-- Workout Plan -->
+            <div class="card">
+                <div class="card-header">
+                    <h3>Ficha de Hoje</h3>
+                    <button class="btn btn-secondary btn-small" id="change-workout-btn">Mudar Treino</button>
+                </div>
+                <div id="workout-plan"></div>
+            </div>
+
+            <!-- Workout History -->
+            <div class="card">
+                <h3>Histórico</h3>
+                <div class="workout-history" id="workout-history"></div>
+            </div>
+        </section>
+
+        <!-- Alimentação -->
+        <section id="nutrition-section" class="section">
+            <div class="section-header">
+                <h2>Alimentação</h2>
+                <div class="calories-summary">
+                    <span id="nutrition-calories-consumed">0</span> / 1900 kcal
+                </div>
+            </div>
+
+            <!-- Meals -->
+            <div class="meals-container">
+                <div class="card meal-card">
+                    <div class="meal-header">
+                        <h3>Café da Manhã</h3>
+                        <span class="meal-calories" id="breakfast-calories">0 kcal</span>
+                    </div>
+                    <div class="meal-items" id="breakfast-items"></div>
+                    <button class="btn btn-secondary btn-small add-food-btn" data-meal="breakfast">+ Adicionar</button>
+                </div>
+
+                <div class="card meal-card">
+                    <div class="meal-header">
+                        <h3>Almoço</h3>
+                        <span class="meal-calories" id="lunch-calories">0 kcal</span>
+                    </div>
+                    <div class="meal-items" id="lunch-items"></div>
+                    <button class="btn btn-secondary btn-small add-food-btn" data-meal="lunch">+ Adicionar</button>
+                </div>
+
+                <div class="card meal-card">
+                    <div class="meal-header">
+                        <h3>Café da Tarde</h3>
+                        <span class="meal-calories" id="snack-calories">0 kcal</span>
+                    </div>
+                    <div class="meal-items" id="snack-items"></div>
+                    <button class="btn btn-secondary btn-small add-food-btn" data-meal="snack">+ Adicionar</button>
+                </div>
+
+                <div class="card meal-card">
+                    <div class="meal-header">
+                        <h3>Jantar</h3>
+                        <span class="meal-calories" id="dinner-calories">0 kcal</span>
+                    </div>
+                    <div class="meal-items" id="dinner-items"></div>
+                    <button class="btn btn-secondary btn-small add-food-btn" data-meal="dinner">+ Adicionar</button>
+                </div>
+            </div>
+
+            <!-- Weekly Summary -->
+            <div class="card">
+                <h3>Resumo Semanal</h3>
+                <div class="weekly-nutrition" id="weekly-nutrition"></div>
+            </div>
+        </section>
+
+        <!-- Progresso -->
+        <section id="progress-section" class="section">
+            <div class="section-header">
+                <h2>Progresso</h2>
+            </div>
+
+            <!-- Weight Chart -->
+            <div class="card">
+                <h3>Evolução de Peso</h3>
+                <canvas id="weight-chart"></canvas>
+                <button class="btn btn-secondary btn-small" id="add-weight-btn">Registrar Peso</button>
+            </div>
+
+            <!-- Measurements Chart -->
+            <div class="card">
+                <h3>Medidas Corporais</h3>
+                <canvas id="measurements-chart"></canvas>
+                <button class="btn btn-secondary btn-small" id="add-measurements-btn">Registrar Medidas</button>
+            </div>
+
+            <!-- Progress Photos -->
+            <div class="card">
+                <h3>Fotos de Progresso</h3>
+                <div class="photo-gallery" id="photo-gallery"></div>
+                <button class="btn btn-secondary btn-small" id="add-photo-btn">Adicionar Foto</button>
+            </div>
+
+            <!-- Achievements -->
+            <div class="card">
+                <h3>Conquistas</h3>
+                <div class="achievements-grid" id="achievements-grid"></div>
+            </div>
+
+            <!-- Weight Prediction -->
+            <div class="card prediction-card">
+                <h3>Previsão de Meta</h3>
+                <p class="prediction-text" id="weight-prediction"></p>
+            </div>
+        </section>
+
+        <!-- Configurações -->
+        <section id="settings-section" class="section">
+            <div class="section-header">
+                <h2>Configurações</h2>
+            </div>
+
+            <!-- Profile -->
+            <div class="card">
+                <h3>Perfil</h3>
+                <div class="form-group">
+                    <label>Idade</label>
+                    <input type="number" id="profile-age" value="32">
+                </div>
+                <div class="form-group">
+                    <label>Altura (cm)</label>
+                    <input type="number" id="profile-height" value="175">
+                </div>
+                <div class="form-group">
+                    <label>Peso Atual (kg)</label>
+                    <input type="number" step="0.1" id="profile-weight" value="79.4">
+                </div>
+                <div class="form-group">
+                    <label>Meta de Peso (kg)</label>
+                    <input type="number" step="0.1" id="profile-goal-weight" value="75">
+                </div>
+                <button class="btn btn-primary" id="save-profile-btn">Salvar Perfil</button>
+            </div>
+
+            <!-- Training Phase -->
+            <div class="card">
+                <h3>Fase de Treino</h3>
+                <div class="form-group">
+                    <label>Fase Atual</label>
+                    <select id="training-phase">
+                        <option value="fat-loss">Emagrecimento</option>
+                        <option value="hypertrophy">Hipertrofia</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Frequência Semanal</label>
+                    <select id="training-frequency">
+                        <option value="3">3x por semana</option>
+                        <option value="4">4x por semana</option>
+                        <option value="5">5x por semana</option>
+                    </select>
+                </div>
+                <button class="btn btn-primary" id="save-training-btn">Salvar Configurações</button>
+            </div>
+
+            <!-- Data Management -->
+            <div class="card">
+                <h3>Gerenciar Dados</h3>
+                <div class="sync-status" id="sync-status">
+                    <p style="color: var(--text-secondary); margin-bottom: 12px;">
+                        <span id="sync-indicator">🔄</span> 
+                        <span id="sync-text">Configurar sincronização</span>
+                    </p>
+                </div>
+                <button class="btn btn-primary" id="setup-sync-btn" style="margin-bottom: 8px;">Ativar Sincronização (Firebase)</button>
+                <button class="btn btn-secondary" id="export-data-btn">Exportar Dados (JSON)</button>
+                <button class="btn btn-danger" id="clear-data-btn">Limpar Todos os Dados</button>
+            </div>
+
+            <!-- Custom Foods -->
+            <div class="card">
+                <h3>Meus Alimentos</h3>
+                <p style="color: var(--text-secondary); font-size: 14px; margin-bottom: 16px;">
+                    Adicione alimentos personalizados que você consome frequentemente
+                </p>
+                
+                <div class="form-group">
+                    <label>Nome do Alimento</label>
+                    <input type="text" id="custom-food-name" placeholder="Ex: Whey Protein">
+                </div>
+                <div class="form-group">
+                    <label>Calorias (por porção padrão)</label>
+                    <input type="number" id="custom-food-calories" placeholder="Ex: 120">
+                </div>
+                <div class="form-group">
+                    <label>Unidades disponíveis (separadas por vírgula)</label>
+                    <input type="text" id="custom-food-units" placeholder="Ex: scoop, g">
+                </div>
+                <button class="btn btn-primary" id="add-custom-food-btn">Adicionar Alimento</button>
+                
+                <div style="margin-top: 24px;">
+                    <h4 style="font-size: 14px; margin-bottom: 12px; color: var(--text-secondary);">Alimentos Adicionados:</h4>
+                    <div id="custom-foods-list"></div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav">
+        <button class="nav-item active" data-section="dashboard">
+            <span class="nav-icon">📊</span>
+            <span class="nav-label">Início</span>
+        </button>
+        <button class="nav-item" data-section="workout">
+            <span class="nav-icon">💪</span>
+            <span class="nav-label">Treino</span>
+        </button>
+        <button class="nav-item" data-section="nutrition">
+            <span class="nav-icon">🍽️</span>
+            <span class="nav-label">Alimentação</span>
+        </button>
+        <button class="nav-item" data-section="progress">
+            <span class="nav-icon">📈</span>
+            <span class="nav-label">Progresso</span>
+        </button>
+        <button class="nav-item" data-section="settings">
+            <span class="nav-icon">⚙️</span>
+            <span class="nav-label">Config</span>
+        </button>
+    </nav>
+
+    <!-- Modal para adicionar alimento -->
+    <div id="food-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Adicionar Alimento</h3>
+                <button class="modal-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>Alimento</label>
+                    <select id="food-select"></select>
+                </div>
+                <div class="form-group">
+                    <label>Quantidade</label>
+                    <input type="number" id="food-quantity" value="1" min="0.1" step="0.1">
+                </div>
+                <div class="form-group">
+                    <label>Unidade</label>
+                    <select id="food-unit"></select>
+                </div>
+                <div class="calories-preview">
+                    <strong>Calorias:</strong> <span id="food-calories-preview">0</span> kcal
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" id="cancel-food-btn">Cancelar</button>
+                <button class="btn btn-primary" id="add-food-confirm-btn">Adicionar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal para registrar peso -->
+    <div id="weight-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Registrar Peso</h3>
+                <button class="modal-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>Peso (kg)</label>
+                    <input type="number" step="0.1" id="weight-input" value="79.4">
+                </div>
+                <div class="form-group">
+                    <label>Data</label>
+                    <input type="date" id="weight-date">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary modal-close">Cancelar</button>
+                <button class="btn btn-primary" id="save-weight-btn">Salvar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal para registrar medidas -->
+    <div id="measurements-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Registrar Medidas</h3>
+                <button class="modal-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>Cintura (cm)</label>
+                    <input type="number" step="0.1" id="waist-input">
+                </div>
+                <div class="form-group">
+                    <label>Braço (cm)</label>
+                    <input type="number" step="0.1" id="arm-input">
+                </div>
+                <div class="form-group">
+                    <label>Perna (cm)</label>
+                    <input type="number" step="0.1" id="leg-input">
+                </div>
+                <div class="form-group">
+                    <label>Peito (cm)</label>
+                    <input type="number" step="0.1" id="chest-input">
+                </div>
+                <div class="form-group">
+                    <label>Data</label>
+                    <input type="date" id="measurements-date">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary modal-close">Cancelar</button>
+                <button class="btn btn-primary" id="save-measurements-btn">Salvar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal para configurar Firebase -->
+    <div id="firebase-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Configurar Sincronização Firebase</h3>
+                <button class="modal-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p style="color: var(--text-secondary); margin-bottom: 16px; font-size: 14px;">
+                    Configure uma vez e seus dados serão sincronizados automaticamente entre todos os seus dispositivos.
+                </p>
+                
+                <div class="form-group">
+                    <label>API Key</label>
+                    <input type="text" id="firebase-api-key" placeholder="Cole sua API Key do Firebase">
+                </div>
+                <div class="form-group">
+                    <label>Database URL</label>
+                    <input type="text" id="firebase-db-url" placeholder="https://seu-projeto.firebaseio.com">
+                </div>
+                <div class="form-group">
+                    <label>Project ID</label>
+                    <input type="text" id="firebase-project-id" placeholder="seu-projeto-id">
+                </div>
+                
+                <div style="background: var(--secondary-bg); padding: 12px; border-radius: 8px; margin-top: 16px;">
+                    <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 8px;">
+                        📝 <strong>Como obter essas informações:</strong>
+                    </p>
+                    <ol style="font-size: 13px; color: var(--text-secondary); margin-left: 20px;">
+                        <li>Acesse <a href="https://console.firebase.google.com" target="_blank">Firebase Console</a></li>
+                        <li>Crie um projeto novo (grátis)</li>
+                        <li>Vá em "Realtime Database" e crie um banco</li>
+                        <li>Clique na engrenagem → Configurações do projeto</li>
+                        <li>Role até "Seus apps" → Adicionar app Web</li>
+                        <li>Copie as configurações que aparecerem</li>
+                    </ol>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary modal-close">Cancelar</button>
+                <button class="btn btn-primary" id="save-firebase-config-btn">Salvar e Ativar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
+    
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
